@@ -95,7 +95,8 @@
       if(error){message("Gagal menyimpan portofolio: "+error.message,"error");return}
       loaded=content;renderView(content);setMode("view");message("Portofolio berhasil disimpan dan siap dilihat.","success");
     }
-    if(event.target.closest("#editPortfolio")){draw(loaded);setMode("edit");message("Mode edit portofolio.");return}\n    if(event.target.closest("#printPortfolio"))window.print();
+    if(event.target.closest("#editPortfolio")){draw(loaded);setMode("edit");message("Mode edit portofolio.");return}
+    if(event.target.closest("#printPortfolio"))window.print();
     if(event.target.closest("#backToMenu")){document.getElementById("portfolioPanel").hidden=true;document.getElementById("homePanel").hidden=false}
   });
 })();
