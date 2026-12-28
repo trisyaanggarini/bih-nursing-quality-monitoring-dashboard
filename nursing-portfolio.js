@@ -77,7 +77,8 @@
     const {data,error}=await supabaseClient.from("nursing_portfolios").select("content,updated_at").eq("user_id",currentSession.user.id).maybeSingle();
     if(error){message("Portofolio belum dapat dimuat: "+error.message,"error");draw(blank());setMode("edit");return}
     loaded=data?.content || blank();draw(loaded);
-    message(data?.updated_at ? "Terakhir disimpan "+new Date(data.updated_at).toLocaleString("id-ID") : "Belum ada data tersimpan. Isi bagian yang diperlukan lalu simpan.","");
+    if(data?.content){renderView(loaded);setMode("view");}else{setMode("edit");}
+    message(data?.updated_at ? "Portofolio tersimpan • "+new Date(data.updated_at).toLocaleString("id-ID") : "Belum ada data tersimpan. Isi bagian yang diperlukan lalu simpan.","");
   }
   window.openNursingPortfolio=load;
   document.addEventListener("click",async event=>{
