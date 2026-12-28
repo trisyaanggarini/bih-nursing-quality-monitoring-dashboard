@@ -90,9 +90,9 @@
   window.openNursingPortfolio=load;
   document.addEventListener("click",async event=>{
     const add=event.target.closest("[data-add]");
-    if(add){const g=groups.find(x=>x.key===add.dataset.add);if(!g)return;const rows=loaded.sections?.[g.key]||[];rows.push({});loaded.sections[g.key]=rows;draw(loaded);return}
+    if(add){const g=groups.find(x=>x.key===add.dataset.add);if(!g)return;const draft=collect();const rows=draft.sections[g.key]||[];rows.push({});draft.sections[g.key]=rows;loaded=draft;draw(loaded);setMode("edit");return}
     const remove=event.target.closest("[data-remove]");
-    if(remove){const g=groups.find(x=>x.key===remove.dataset.remove);if(!g)return;const row=remove.closest("[data-p-row]");const rows=Array.from(document.querySelectorAll('[data-p-row="'+g.key+'"]'));const idx=rows.indexOf(row);if(idx>=0)(loaded.sections[g.key]||[]).splice(idx,1);draw(loaded);return}
+    if(remove){const g=groups.find(x=>x.key===remove.dataset.remove);if(!g)return;const row=remove.closest("[data-p-row]");const rows=Array.from(document.querySelectorAll('[data-p-row="'+g.key+'"]'));const idx=rows.indexOf(row);const draft=collect();if(idx>=0)(draft.sections[g.key]||[]).splice(idx,1);loaded=draft;draw(loaded);setMode("edit");return}
     if(event.target.closest("#savePortfolio")) {
       if(!supabaseClient || !currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
       const button=document.getElementById("savePortfolio");button.disabled=true;message("Menyimpan portofolio…");
