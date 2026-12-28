@@ -32,6 +32,25 @@
   let loaded = blank();
   const root = () => document.getElementById("portfolioRoot");
   const esc = value => window.escapeHtml ? window.escapeHtml(String(value ?? "")) : String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function renderView(content) {
+    const data=content||blank(), profile=data.profile||{};
+    const profileFields=[["Nama lengkap","fullName"],["Tempat / tanggal lahir","placeDob"],["Nomor pegawai","employeeId"],["Tanggal masuk kerja","onboardDate"]];
+    const profileHtml=profileFields.map(([label,key])=>'<div class="portfolio-view-item"><span>'+esc(label)+'</span><strong>'+esc(profile[key]||"—")+'</strong></div>').join("");
+    const sectionHtml=groups.map(g=>{
+      const rows=Array.isArray(data.sections?.[g.key])?data.sections[g.key]:[];
+      const body=rows.length?rows.map((row,index)=>'<article class="portfolio-view-entry"><h4>Entri '+(index+1)+'</h4><div class="portfolio-view-grid">'+g.fields.map(([key,label])=>row[key]?'<div class="portfolio-view-item"><span>'+esc(label)+'</span><strong>'+esc(row[key])+'</strong></div>':'').join("")+'</div></article>').join(""):'<p class="portfolio-view-empty">Belum ada catatan tersimpan.</p>';
+      return '<section class="panel portfolio-section"><h3>'+esc(g.title)+'</h3>'+body+'</section>';
+    }).join("");
+    document.getElementById("portfolioView").innerHTML='<section class="portfolio-view-cover"><p>NURSING E-PORTOFOLIO</p><h1>'+esc(profile.fullName||"Portofolio Keperawatan")+'</h1><span>Portofolio profesional keperawatan</span></section><section class="panel portfolio-section"><h3>Informasi pribadi</h3><div class="portfolio-view-grid">'+profileHtml+'</div></section>'+sectionHtml;
+  }
+  function setMode(mode) {
+    const viewing=mode==="view";
+    document.getElementById("portfolioEditor").hidden=viewing;
+    document.getElementById("portfolioView").hidden=!viewing;
+    document.getElementById("savePortfolio").hidden=viewing;
+    document.getElementById("editPortfolio").hidden=!viewing;
+    document.getElementById("printPortfolio").hidden=!viewing;
+  }
   function draw(content) {
     const data = content && typeof content==="object" ? content : blank();
     const profile = data.profile || {};
@@ -56,7 +75,7 @@
     if(!supabaseClient || !currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
     message("Memuat portofolio pribadi…");
     const {data,error}=await supabaseClient.from("nursing_portfolios").select("content,updated_at").eq("user_id",currentSession.user.id).maybeSingle();
-    if(error){message("Portofolio belum dapat dimuat: "+error.message,"error");draw(blank());return}
+    if(error){message("Portofolio belum dapat dimuat: "+error.message,"error");draw(blank());setMode("edit");return}
     loaded=data?.content || blank();draw(loaded);
     message(data?.updated_at ? "Terakhir disimpan "+new Date(data.updated_at).toLocaleString("id-ID") : "Belum ada data tersimpan. Isi bagian yang diperlukan lalu simpan.","");
   }
@@ -73,9 +92,9 @@
       const {error}=await supabaseClient.from("nursing_portfolios").upsert({user_id:currentSession.user.id,content,updated_at:new Date().toISOString()},{onConflict:"user_id"});
       button.disabled=false;
       if(error){message("Gagal menyimpan portofolio: "+error.message,"error");return}
-      loaded=content;message("Portofolio berhasil disimpan "+new Date().toLocaleString("id-ID"),"success");
+      loaded=content;renderView(content);setMode("view");message("Portofolio berhasil disimpan dan siap dilihat.","success");
     }
-    if(event.target.closest("#printPortfolio"))window.print();
+    if(event.target.closest("#editPortfolio")){draw(loaded);setMode("edit");message("Mode edit portofolio.");return}\n    if(event.target.closest("#printPortfolio"))window.print();
     if(event.target.closest("#backToMenu")){document.getElementById("portfolioPanel").hidden=true;document.getElementById("homePanel").hidden=false}
   });
 })();
