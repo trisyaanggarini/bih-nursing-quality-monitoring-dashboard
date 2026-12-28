@@ -35,6 +35,8 @@
   function draw(content) {
     const data = content && typeof content==="object" ? content : blank();
     const profile = data.profile || {};
+    const sectionHost=document.getElementById("portfolioSections");
+    sectionHost.innerHTML=groups.map(g=>'<section class="panel portfolio-section"><div class="portfolio-section-head"><h3>'+esc(g.title)+'</h3><button type="button" class="secondary" data-add="'+g.key+'">Tambah catatan</button></div><div id="portfolioRows-'+g.key+'"></div></section>').join("");
     root().querySelectorAll("[data-p-profile]").forEach(input=>input.value=profile[input.dataset.pProfile] || "");
     for (const g of groups) {
       const host=document.getElementById("portfolioRows-"+g.key);
@@ -51,9 +53,9 @@
   }
   function message(text,kind="") {const el=document.getElementById("portfolioMessage");el.textContent=text;el.className="portfolio-message "+kind}
   async function load() {
-    if(!window.supabaseClient || !window.currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
+    if(!supabaseClient || !currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
     message("Memuat portofolio pribadi…");
-    const {data,error}=await window.supabaseClient.from("nursing_portfolios").select("content,updated_at").eq("user_id",window.currentSession.user.id).maybeSingle();
+    const {data,error}=await supabaseClient.from("nursing_portfolios").select("content,updated_at").eq("user_id",currentSession.user.id).maybeSingle();
     if(error){message("Portofolio belum dapat dimuat: "+error.message,"error");draw(blank());return}
     loaded=data?.content || blank();draw(loaded);
     message(data?.updated_at ? "Terakhir disimpan "+new Date(data.updated_at).toLocaleString("id-ID") : "Belum ada data tersimpan. Isi bagian yang diperlukan lalu simpan.","");
@@ -65,10 +67,10 @@
     const remove=event.target.closest("[data-remove]");
     if(remove){const g=groups.find(x=>x.key===remove.dataset.remove);if(!g)return;const row=remove.closest("[data-p-row]");const rows=Array.from(document.querySelectorAll('[data-p-row="'+g.key+'"]'));const idx=rows.indexOf(row);if(idx>=0)(loaded.sections[g.key]||[]).splice(idx,1);draw(loaded);return}
     if(event.target.closest("#savePortfolio")) {
-      if(!window.supabaseClient || !window.currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
+      if(!supabaseClient || !currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
       const button=document.getElementById("savePortfolio");button.disabled=true;message("Menyimpan portofolio…");
       const content=collect();
-      const {error}=await window.supabaseClient.from("nursing_portfolios").upsert({user_id:window.currentSession.user.id,content,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+      const {error}=await supabaseClient.from("nursing_portfolios").upsert({user_id:currentSession.user.id,content,updated_at:new Date().toISOString()},{onConflict:"user_id"});
       button.disabled=false;
       if(error){message("Gagal menyimpan portofolio: "+error.message,"error");return}
       loaded=content;message("Portofolio berhasil disimpan "+new Date().toLocaleString("id-ID"),"success");
