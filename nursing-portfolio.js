@@ -74,11 +74,18 @@
   async function load() {
     if(!supabaseClient || !currentSession){message("Sesi login tidak ditemukan. Silakan masuk kembali.","error");return}
     message("Memuat portofolio pribadi…");
-    const {data,error}=await supabaseClient.from("nursing_portfolios").select("content,updated_at").eq("user_id",currentSession.user.id).maybeSingle();
-    if(error){message("Portofolio belum dapat dimuat: "+error.message,"error");draw(blank());setMode("edit");return}
-    loaded=data?.content || blank();draw(loaded);
-    if(data?.content){renderView(loaded);setMode("view");}else{setMode("edit");}
-    message(data?.updated_at ? "Portofolio tersimpan • "+new Date(data.updated_at).toLocaleString("id-ID") : "Belum ada data tersimpan. Isi bagian yang diperlukan lalu simpan.","");
+    try {
+      const request=supabaseClient.from("nursing_portfolios").select("content,updated_at").eq("user_id",currentSession.user.id).maybeSingle();
+      const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Pemuatan melewati batas waktu. Periksa koneksi lalu coba buka ulang portofolio.")),15000));
+      const {data,error}=await Promise.race([request,timeout]);
+      if(error)throw error;
+      loaded=data?.content || blank();draw(loaded);
+      if(data?.content){renderView(loaded);setMode("view");}else{setMode("edit");}
+      message(data?.updated_at ? "Portofolio tersimpan • "+new Date(data.updated_at).toLocaleString("id-ID") : "Belum ada data tersimpan. Isi bagian yang diperlukan lalu simpan.","");
+    } catch(error) {
+      draw(loaded||blank());setMode("edit");
+      message("Portofolio belum dapat dimuat: "+(error?.message||"periksa koneksi Supabase dan coba lagi."),"error");
+    }
   }
   window.openNursingPortfolio=load;
   document.addEventListener("click",async event=>{
