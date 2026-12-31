@@ -4,28 +4,28 @@
       ["level","Degree / qualification"],["year","Graduation year","number"],["institution","Institution"]
     ]},
     {key:"experience", title:"Work experience", fields:[
-      ["institution","Rumah sakit / klinik"],["movement","Pindah / rotasi / mutasi"],["start","Start date","month"],["end","End date","month"],["position","Position"]
+      ["institution","Hospital / clinic"],["movement","Transfer / rotation / reassignment"],["start","Start date","month"],["end","End date","month"],["position","Position"]
     ]},
     {key:"internalActivities", title:"Internal nursing activities", fields:[
-      ["activity","Kegiatan / tim / komite"],["period","Periode"]
+      ["activity","Activity / team / committee"],["period","Period"]
     ]},
     {key:"externalActivities", title:"External nursing activities", fields:[
-      ["activity","Kegiatan / tim / komite"],["period","Periode"]
+      ["activity","Activity / team / committee"],["period","Period"]
     ]},
     {key:"internalTraining", title:"Internal training", fields:[
-      ["subject","Materi"],["date","Date","date"],["trainer","Instructor"],["sign","Signature / notes"],["hours","Hours","number"]
+      ["subject","Subject"],["date","Date","date"],["trainer","Instructor"],["sign","Signature / notes"],["hours","Hours","number"]
     ]},
     {key:"externalTraining", title:"External training", fields:[
-      ["subject","Materi"],["date","Date","date"],["organizer","Penyelenggara"],["period","Periode"],["credit","Kredit SKP","number"]
+      ["subject","Subject"],["date","Date","date"],["organizer","Organizer"],["period","Period"],["credit","Continuing education credits","number"]
     ]},
-    {key:"recertification", title:"Rekaman sertifikasi ulang", fields:[
-      ["topic","Topik"],["organizer","Penyelenggara"],["latest","Sertifikasi terkini","date"],["renewal1","Resertifikasi 1","date"],["renewal2","Resertifikasi 2","date"],["renewal3","Resertifikasi 3","date"]
+    {key:"recertification", title:"Recertification record", fields:[
+      ["topic","Topic"],["organizer","Organizer"],["latest","Current certification","date"],["renewal1","Recertification 1","date"],["renewal2","Recertification 2","date"],["renewal3","Recertification 3","date"]
     ]},
     {key:"achievements", title:"Individual achievements", fields:[
       ["date","Date","date"],["achievement","Achievement"],["supervisor","Direct supervisor / signature"]
     ]},
-    {key:"coaching", title:"Catatan coaching individu", fields:[
-      ["date","Date coaching","date"],["coaching","Coaching / guidance"],["target","Improvement target"],["nurseSign","Nurse signature"],["supervisorSign","Supervisor signature"],["signDate","Date paraf","date"],["improvement","Perbaikan yang dicapai"],["evalDate","Date evaluasi","date"]
+    {key:"coaching", title:"Individual coaching notes", fields:[
+      ["date","Coaching date","date"],["coaching","Coaching / guidance"],["target","Improvement target"],["nurseSign","Nurse signature"],["supervisorSign","Supervisor signature"],["signDate","Signature date","date"],["improvement","Improvements achieved"],["evalDate","Evaluation date","date"]
     ]}
   ];
   const blank = () => ({profile:{},sections:Object.fromEntries(groups.map(g=>[g.key,[]]))});
@@ -34,11 +34,11 @@
   const esc = value => window.escapeHtml ? window.escapeHtml(String(value ?? "")) : String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function renderView(content) {
     const data=content||blank(), profile=data.profile||{};
-    const profileFields=[["Nama lengkap","fullName"],["Tempat / tanggal lahir","placeDob"],["Nomor pegawai","employeeId"],["Date masuk kerja","onboardDate"]];
+    const profileFields=[["Full name","fullName"],["Place / date of birth","placeDob"],["Employee ID","employeeId"],["Employment start date","onboardDate"]];
     const profileHtml=profileFields.map(([label,key])=>'<div class="portfolio-view-item"><span>'+esc(label)+'</span><strong>'+esc(profile[key]||"—")+'</strong></div>').join("");
     const sectionHtml=groups.map(g=>{
       const rows=Array.isArray(data.sections?.[g.key])?data.sections[g.key]:[];
-      const body=rows.length?rows.map((row,index)=>'<article class="portfolio-view-entry"><h4>Entri '+(index+1)+'</h4><div class="portfolio-view-grid">'+g.fields.map(([key,label])=>row[key]?'<div class="portfolio-view-item"><span>'+esc(label)+'</span><strong>'+esc(row[key])+'</strong></div>':'').join("")+'</div></article>').join(""):'<p class="portfolio-view-empty">No saved entries.</p>';
+      const body=rows.length?rows.map((row,index)=>'<article class="portfolio-view-entry"><h4>Entry '+(index+1)+'</h4><div class="portfolio-view-grid">'+g.fields.map(([key,label])=>row[key]?'<div class="portfolio-view-item"><span>'+esc(label)+'</span><strong>'+esc(row[key])+'</strong></div>':'').join("")+'</div></article>').join(""):'<p class="portfolio-view-empty">No saved entries.</p>';
       return '<section class="panel portfolio-section"><h3>'+esc(g.title)+'</h3>'+body+'</section>';
     }).join("");
     document.getElementById("portfolioView").innerHTML='<section class="portfolio-view-cover"><p>NURSING E-PORTOFOLIO</p><h1>'+esc(profile.fullName||"Nursing Portfolio")+'</h1><span>Professional nursing portfolio</span></section><section class="panel portfolio-section"><h3>Informasi pribadi</h3><div class="portfolio-view-grid">'+profileHtml+'</div></section>'+sectionHtml;
@@ -60,7 +60,7 @@
     for (const g of groups) {
       const host=document.getElementById("portfolioRows-"+g.key);
       const rows=Array.isArray(data.sections?.[g.key]) ? data.sections[g.key] : [];
-      host.innerHTML=rows.length ? rows.map((row,index)=>'<div class="portfolio-entry" data-p-row="'+g.key+'"><div class="portfolio-entry-head"><strong>Entri '+(index+1)+'</strong><button type="button" class="secondary portfolio-remove" data-remove="'+g.key+'">Remove</button></div><div class="portfolio-entry-grid">'+g.fields.map(([key,label,type])=>'<label>'+esc(label)+'<input type="'+(type||"text")+'" data-p-field="'+key+'" value="'+esc(row[key]||"")+'" '+(type==="number"?'min="0" step="any"':"")+'></label>').join("")+'</div></div>').join("") : '<div class="portfolio-empty">No entries yet. Select “Add entry” to begin.</div>';
+      host.innerHTML=rows.length ? rows.map((row,index)=>'<div class="portfolio-entry" data-p-row="'+g.key+'"><div class="portfolio-entry-head"><strong>Entry '+(index+1)+'</strong><button type="button" class="secondary portfolio-remove" data-remove="'+g.key+'">Remove</button></div><div class="portfolio-entry-grid">'+g.fields.map(([key,label,type])=>'<label>'+esc(label)+'<input type="'+(type||"text")+'" data-p-field="'+key+'" value="'+esc(row[key]||"")+'" '+(type==="number"?'min="0" step="any"':"")+'></label>').join("")+'</div></div>').join("") : '<div class="portfolio-empty">No entries yet. Select “Add entry” to begin.</div>';
     }
   }
   function collect() {
